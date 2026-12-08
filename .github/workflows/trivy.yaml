@@ -1,0 +1,28 @@
+name: Trivy
+# Scans lockfiles, Dockerfiles and IaC for vulnerabilities and misconfigurations
+# with arsenal's reusable trivy-pr-scan workflow, across the whole repo, not only
+# the PR diff. Sets the `trivy` commit status and keeps one PR comment.
+on:
+  pull_request:
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - ready_for_review
+      - labeled
+      - unlabeled
+permissions:
+  contents: read
+jobs:
+  trivy:
+    permissions:
+      contents: read
+      pull-requests: write
+      statuses: write
+    uses: headout/arsenal/.github/workflows/trivy-pr-scan.yaml@main
+    with:
+      profile: service
+      gate: all
+      fail-severity: CRITICAL,HIGH
+      report-severity: CRITICAL,HIGH,MEDIUM,LOW,UNKNOWN
+      enforce: true
